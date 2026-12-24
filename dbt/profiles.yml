@@ -1,0 +1,15 @@
+freshfields:
+  target: dev
+  outputs:
+    dev:
+      type: sqlserver
+      backend: mssql-python
+      host: localhost
+      port: 1433
+      database: FreshFields
+      schema: dbo
+      user: sa
+      password: "{{ env_var('MSSQL_SA_PASSWORD') }}"
+      encrypt: true
+      trust_cert: true      # local container with a self-signed certificate only
+      threads: 4
