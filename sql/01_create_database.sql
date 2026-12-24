@@ -1,0 +1,8 @@
+IF DB_ID('FreshFields') IS NULL CREATE DATABASE FreshFields;
+GO
+USE FreshFields;
+GO
+IF SCHEMA_ID('raw') IS NULL EXEC('CREATE SCHEMA raw');
+IF SCHEMA_ID('staging') IS NULL EXEC('CREATE SCHEMA staging');
+IF SCHEMA_ID('warehouse') IS NULL EXEC('CREATE SCHEMA warehouse');
+GO

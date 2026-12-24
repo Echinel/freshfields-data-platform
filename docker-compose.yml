@@ -1,0 +1,16 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: freshfields-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"          # free for non-production use
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_AGENT_ENABLED: "true"     # for scheduling later
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql     # keeps data after restarts
+
+volumes:
+  mssql_data:
