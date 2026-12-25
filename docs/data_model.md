@@ -79,6 +79,8 @@ erDiagram
 4. **Expiry category:** stored with the daily snapshot, not the batch, because it changes as time passes.
 5. **Shortages:** orders draw down stock in planned start order, so the same stock is not counted twice.
 
+Airflow was chosen for orchestration, in place of SQL Server Agent, for task dependencies, retries and run history
+
 ## Assumptions to confirm
 
 - Each facility has one warehouse, which supplies its production lines.

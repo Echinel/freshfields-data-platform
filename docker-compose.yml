@@ -6,11 +6,38 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"          # free for non-production use
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
-      MSSQL_AGENT_ENABLED: "true"     # for scheduling later
+      MSSQL_AGENT_ENABLED: "true"
     ports:
       - "1433:1433"
     volumes:
       - mssql_data:/var/opt/mssql     # keeps data after restarts
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  airflow:
+    build: ./airflow
+    container_name: freshfields-airflow
+    command: standalone               # all Airflow parts in one container: local learning only
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      SQL_SERVER: sqlserver           # containers find each other by service name
+      DBT_PROFILES_DIR: /opt/project/dbt
+      DBT_TARGET_PATH: /tmp/dbt_target
+      DBT_LOG_PATH: /tmp/dbt_logs
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    ports:
+      - "127.0.0.1:8080:8080"         # reachable from this PC only
+    volumes:
+      - airflow_home:/opt/airflow     # keeps run history and login
+      - ./airflow/dags:/opt/airflow/dags
+      - .:/opt/project
 
 volumes:
   mssql_data:
+  airflow_home:

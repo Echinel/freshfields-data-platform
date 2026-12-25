@@ -36,7 +36,7 @@ def main():
     if not files:
         raise SystemExit("No CSV files in data/. Run generate_data.py first.")
 
-    conn = pymssql.connect(server="localhost", port=1433, user="sa",
+    conn = pymssql.connect(server=os.environ.get("SQL_SERVER", "localhost"), port=1433, user="sa",
                            password=os.environ["MSSQL_SA_PASSWORD"], database="FreshFields")
     cursor = conn.cursor()
     cursor.execute("""IF OBJECT_ID('[raw].[load_log]') IS NULL

@@ -21,7 +21,7 @@ finish() {
 trap finish EXIT
 
 step "Start SQL Server"
-docker compose up -d
+docker compose up -d sqlserver      # Airflow is not needed for a manual run
 
 step "Wait for the database"
 ready=""
