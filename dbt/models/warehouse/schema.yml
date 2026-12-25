@@ -12,12 +12,18 @@ models:
     data_tests:
       - unique_combination:
           arguments:
+            columns: [product_code]
+      - unique_combination:
+          arguments:
             columns: [product_key]
     columns:
       - name: product_key
         data_tests: [not_null]
   - name: DimRawMaterial
     data_tests:
+      - unique_combination:
+          arguments:
+            columns: [material_code]
       - unique_combination:
           arguments:
             columns: [material_key]
@@ -28,12 +34,18 @@ models:
     data_tests:
       - unique_combination:
           arguments:
+            columns: [supplier_code]
+      - unique_combination:
+          arguments:
             columns: [supplier_key]
     columns:
       - name: supplier_key
         data_tests: [not_null]
   - name: DimWarehouse
     data_tests:
+      - unique_combination:
+          arguments:
+            columns: [warehouse_code]
       - unique_combination:
           arguments:
             columns: [warehouse_key]
@@ -44,12 +56,18 @@ models:
     data_tests:
       - unique_combination:
           arguments:
+            columns: [line_code]
+      - unique_combination:
+          arguments:
             columns: [line_key]
     columns:
       - name: line_key
         data_tests: [not_null]
   - name: DimBatch
     data_tests:
+      - unique_combination:
+          arguments:
+            columns: [material_code, batch_number]
       - unique_combination:
           arguments:
             columns: [batch_key]
@@ -120,7 +138,7 @@ models:
     data_tests:
       - unique_combination:
           arguments:
-            columns: [production_order_id, material_key]
+            columns: [run_date_key, production_order_id, material_key]
     columns:
       - name: production_order_id
         data_tests: [not_null]

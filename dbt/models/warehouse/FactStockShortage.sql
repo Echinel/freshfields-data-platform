@@ -1,3 +1,10 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='delete+insert',
+    unique_key='run_date_key',
+    full_refresh=false
+) }}
+
 -- The run date is the latest stock snapshot
 with run as (
     select max(date_key) as run_date_key from {{ ref('FactInventorySnapshot') }}

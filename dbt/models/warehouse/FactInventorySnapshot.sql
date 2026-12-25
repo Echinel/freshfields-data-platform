@@ -1,3 +1,9 @@
+{{ config(
+    materialized='incremental',
+    incremental_strategy='delete+insert',
+    unique_key='date_key'
+) }}
+
 with stock as (
     select
         cast(convert(char(8), s.snapshot_date, 112) as int) as date_key,
@@ -24,7 +30,15 @@ with stock as (
         from {{ ref('stg_material_costs') }} as mc
         where mc.material_code = s.material_code and mc.effective_date <= s.snapshot_date
         order by mc.effective_date desc
-    ) as c
+    ) as c 
+    {% if is_incremental() %}
+    -- Reload the last few days to pick up late or corrected records
+    where s.snapshot_date >= (
+        select coalesce(dateadd(day, -{{ var('lookback_days', 3) }},
+               convert(date, cast(max(date_key) as char(8)), 112)), '1900-01-01')
+        from {{ this }}
+    )
+    {% endif %}
 )
 
 select *, cast(available_qty * unit_cost as decimal(18,4)) as inventory_value
