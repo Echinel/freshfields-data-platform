@@ -1,0 +1,95 @@
+// FreshFields KPI measures. In Power BI: Modeling > New measure, then paste ONE measure at a time.
+
+// ---------- Inventory (stock is semi-additive: use the latest date in the period) ----------
+Stock Date Key =
+CALCULATE (
+    MAX ( FactInventorySnapshot[date_key] ),
+    REMOVEFILTERS ( DimRawMaterial ), REMOVEFILTERS ( DimWarehouse ),
+    REMOVEFILTERS ( DimBatch ), REMOVEFILTERS ( DimSupplier ),
+    REMOVEFILTERS ( FactInventorySnapshot[expiry_category] )
+)
+
+Available Quantity =
+VAR d = [Stock Date Key]
+RETURN CALCULATE ( SUM ( FactInventorySnapshot[available_qty] ), FactInventorySnapshot[date_key] = d )
+
+Total Inventory Value =
+VAR d = [Stock Date Key]
+RETURN CALCULATE ( SUM ( FactInventorySnapshot[inventory_value] ), FactInventorySnapshot[date_key] = d )
+
+Expiring Stock Quantity =
+VAR d = [Stock Date Key]
+RETURN CALCULATE (
+    SUM ( FactInventorySnapshot[on_hand_qty] ),
+    FactInventorySnapshot[date_key] = d,
+    KEEPFILTERS ( FactInventorySnapshot[expiry_category] IN { "Critical", "Warning" } )
+)
+
+Expired Stock Quantity =
+VAR d = [Stock Date Key]
+RETURN CALCULATE (
+    SUM ( FactInventorySnapshot[on_hand_qty] ),
+    FactInventorySnapshot[date_key] = d,
+    KEEPFILTERS ( FactInventorySnapshot[expiry_category] = "Expired" )
+)
+
+// ---------- Shortages (latest run only) ----------
+Latest Run Key =
+CALCULATE ( MAX ( FactStockShortage[run_date_key] ), REMOVEFILTERS () )
+
+Number of Stock Shortages =
+VAR r = [Latest Run Key]
+RETURN CALCULATE (
+    DISTINCTCOUNT ( FactStockShortage[material_key] ),
+    FactStockShortage[run_date_key] = r,
+    KEEPFILTERS ( FactStockShortage[is_shortage] = 1 )
+) + 0
+
+Stock Availability % =
+VAR r = [Latest Run Key]
+VAR required =
+    CALCULATE ( DISTINCTCOUNT ( FactStockShortage[material_key] ), FactStockShortage[run_date_key] = r )
+RETURN DIVIDE ( required - [Number of Stock Shortages], required )
+
+// ---------- Production (only orders that have actuals) ----------
+Planned Quantity (Completed) =
+CALCULATE (
+    SUM ( FactProduction[planned_qty] ),
+    FILTER ( FactProduction, NOT ISBLANK ( FactProduction[actual_qty] ) )
+)
+
+Actual Quantity =
+SUM ( FactProduction[actual_qty] )
+
+Production Plan Attainment % =
+DIVIDE ( [Actual Quantity], [Planned Quantity (Completed)] )
+
+Production Variance =
+[Actual Quantity] - [Planned Quantity (Completed)]
+
+On-Time Production % =
+DIVIDE ( SUM ( FactProduction[is_on_time] ), COUNT ( FactProduction[is_on_time] ) )
+
+// ---------- Waste and turnover ----------
+// Compare waste quantities within one unit of measure (kg, litre or each)
+Material Waste % =
+DIVIDE (
+    SUM ( FactMaterialConsumption[wasted_qty] ),
+    SUM ( FactMaterialConsumption[consumed_qty] ) + SUM ( FactMaterialConsumption[wasted_qty] )
+)
+
+Consumed Value =
+SUMX (
+    VALUES ( DimRawMaterial[material_key] ),
+    CALCULATE ( SUM ( FactMaterialConsumption[consumed_qty] ) )
+        * CALCULATE ( AVERAGE ( FactInventorySnapshot[unit_cost] ) )
+)
+
+Stock Turnover =
+DIVIDE (
+    [Consumed Value],
+    AVERAGEX (
+        VALUES ( FactInventorySnapshot[date_key] ),
+        CALCULATE ( SUM ( FactInventorySnapshot[inventory_value] ) )
+    )
+)
