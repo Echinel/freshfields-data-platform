@@ -1,0 +1,130 @@
+version: 2
+models:
+  - name: DimDate
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [date_key]
+    columns:
+      - name: date_key
+        data_tests: [not_null]
+  - name: DimProduct
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [product_key]
+    columns:
+      - name: product_key
+        data_tests: [not_null]
+  - name: DimRawMaterial
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [material_key]
+    columns:
+      - name: material_key
+        data_tests: [not_null]
+  - name: DimSupplier
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [supplier_key]
+    columns:
+      - name: supplier_key
+        data_tests: [not_null]
+  - name: DimWarehouse
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [warehouse_key]
+    columns:
+      - name: warehouse_key
+        data_tests: [not_null]
+  - name: DimProductionLine
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [line_key]
+    columns:
+      - name: line_key
+        data_tests: [not_null]
+  - name: DimBatch
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [batch_key]
+    columns:
+      - name: batch_key
+        data_tests: [not_null]
+  - name: BridgeBillOfMaterials
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [product_key, material_key]
+    columns:
+      - name: product_key
+        data_tests: [not_null]
+      - name: material_key
+        data_tests: [not_null]
+  - name: FactInventorySnapshot
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [date_key, warehouse_key, material_key, batch_key]
+    columns:
+      - name: unit_cost
+        data_tests: [not_null]
+      - name: expiry_category
+        data_tests: [not_null]
+  - name: FactStockMovement
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [movement_id]
+    columns:
+      - name: movement_id
+        data_tests: [not_null]
+  - name: FactProduction
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [production_order_id]
+    columns:
+      - name: production_order_id
+        data_tests: [not_null]
+  - name: FactMaterialConsumption
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [production_order_id, material_key, batch_key]
+    columns:
+      - name: production_order_id
+        data_tests: [not_null]
+  - name: FactDemand
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [date_key, issued_date_key, product_key, demand_type]
+    columns:
+      - name: product_key
+        data_tests: [not_null]
+  - name: FactPurchaseOrder
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [po_number, po_line]
+    columns:
+      - name: po_number
+        data_tests: [not_null]
+  - name: FactStockShortage
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [production_order_id, material_key]
+    columns:
+      - name: production_order_id
+        data_tests: [not_null]
+      - name: material_key
+        data_tests: [not_null]
+      - name: balance_after_order
+        data_tests: [not_null]

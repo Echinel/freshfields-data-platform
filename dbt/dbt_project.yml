@@ -7,3 +7,6 @@ models:
     staging:
       +schema: staging
       +materialized: view
+    warehouse:
+      +schema: warehouse
+      +materialized: table
