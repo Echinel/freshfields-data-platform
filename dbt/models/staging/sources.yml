@@ -3,6 +3,18 @@ sources:
   - name: raw
     schema: raw
     tables:
+      - name: products
+      - name: suppliers
+      - name: warehouses
+      - name: production_lines
+      - name: bill_of_materials
+      - name: material_costs
+      - name: batches
       - name: raw_materials
       - name: inventory
       - name: stock_movements
+      - name: purchase_orders
+      - name: production_plan
+      - name: production_actuals
+      - name: material_consumption
+      - name: customer_demand

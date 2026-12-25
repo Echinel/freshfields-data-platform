@@ -34,7 +34,13 @@ select
              or n.quarantined_qty < 0 then 'negative quantity'
         when n.reserved_qty + n.quarantined_qty > n.on_hand_qty
              then 'reserved and quarantined exceed on hand'
+        when w.warehouse_code is null then 'unknown warehouse'
+        when b.batch_number is null then 'unknown batch'
     end as reject_reason
 from numbered as n
 left join {{ ref('stg_raw_materials') }} as m
     on n.material_code = m.material_code
+left join {{ ref('stg_warehouses') }} as w
+    on n.warehouse_code = w.warehouse_code
+left join {{ ref('stg_batches') }} as b
+    on n.material_code = b.material_code and n.batch_number = b.batch_number

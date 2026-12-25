@@ -27,7 +27,13 @@ select
         when n.movement_type not in ('receipt', 'consumption', 'adjustment',
                                      'transfer_in', 'transfer_out', 'waste')
              then 'invalid movement type'
+        when w.warehouse_code is null then 'unknown warehouse'
+        when b.batch_number is null then 'unknown batch'
     end as reject_reason
 from numbered as n
 left join {{ ref('stg_raw_materials') }} as m
     on n.material_code = m.material_code
+left join {{ ref('stg_warehouses') }} as w
+    on n.warehouse_code = w.warehouse_code
+left join {{ ref('stg_batches') }} as b
+    on n.material_code = b.material_code and n.batch_number = b.batch_number

@@ -24,3 +24,96 @@ models:
           - accepted_values:
               arguments:
                 values: [receipt, consumption, adjustment, transfer_in, transfer_out, waste]
+  - name: stg_products
+    columns:
+      - name: product_code
+        data_tests: [not_null, unique]
+  - name: stg_suppliers
+    data_tests:
+      - row_check:
+          arguments:
+            expression: "lead_time_days >= 0"
+    columns:
+      - name: supplier_code
+        data_tests: [not_null, unique]
+  - name: stg_warehouses
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [facility]
+    columns:
+      - name: warehouse_code
+        data_tests: [not_null, unique]
+  - name: stg_production_lines
+    columns:
+      - name: line_code
+        data_tests: [not_null, unique]
+      - name: facility
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_warehouses')
+                field: facility
+  - name: stg_bill_of_materials
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [product_code, material_code]
+      - row_check:
+          arguments:
+            expression: "quantity_per_unit > 0"
+    columns:
+      - name: product_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_code
+      - name: material_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_raw_materials')
+                field: material_code
+  - name: stg_material_costs
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [material_code, effective_date]
+      - row_check:
+          arguments:
+            expression: "unit_cost > 0 and effective_date is not null"
+    columns:
+      - name: material_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_raw_materials')
+                field: material_code
+  - name: stg_batches
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [material_code, batch_number]
+      - row_check:
+          arguments:
+            expression: "received_date is not null and (expiry_date is null or expiry_date >= received_date)"
+    columns:
+      - name: material_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_raw_materials')
+                field: material_code
+      - name: supplier_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_suppliers')
+                field: supplier_code
