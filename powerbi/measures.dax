@@ -118,3 +118,23 @@ VAR k = CALCULATE (
     KEEPFILTERS ( FactStockShortage[is_shortage] = 1 )
 )
 RETURN IF ( NOT ISBLANK ( k ), DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) ) )
+
+Value Expiring in 7 Days =
+VAR d = [Stock Date Key]
+RETURN CALCULATE (
+    SUM ( FactInventorySnapshot[inventory_value] ),
+    FactInventorySnapshot[date_key] = d,
+    KEEPFILTERS ( FactInventorySnapshot[expiry_category] = "Critical" )
+)
+
+Expired Stock Value =
+VAR d = [Stock Date Key]
+RETURN CALCULATE (
+    SUMX ( FactInventorySnapshot, FactInventorySnapshot[on_hand_qty] * FactInventorySnapshot[unit_cost] ),
+    FactInventorySnapshot[date_key] = d,
+    KEEPFILTERS ( FactInventorySnapshot[expiry_category] = "Expired" )
+)
+
+Batch Quantity =
+VAR d = [Stock Date Key]
+RETURN CALCULATE ( SUM ( FactInventorySnapshot[on_hand_qty] ), FactInventorySnapshot[date_key] = d )
