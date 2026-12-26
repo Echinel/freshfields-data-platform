@@ -138,3 +138,18 @@ RETURN CALCULATE (
 Batch Quantity =
 VAR d = [Stock Date Key]
 RETURN CALCULATE ( SUM ( FactInventorySnapshot[on_hand_qty] ), FactInventorySnapshot[date_key] = d )
+
+Required Quantity =
+VAR r = [Latest Run Key]
+RETURN CALCULATE ( SUM ( FactStockShortage[required_qty] ), FactStockShortage[run_date_key] = r )
+
+Orders Affected =
+VAR r = [Latest Run Key]
+RETURN CALCULATE (
+    DISTINCTCOUNT ( FactStockShortage[production_order_id] ),
+    FactStockShortage[run_date_key] = r,
+    KEEPFILTERS ( FactStockShortage[is_shortage] = 1 )
+)
+
+Consumed Quantity =
+SUM ( FactMaterialConsumption[consumed_qty] )
