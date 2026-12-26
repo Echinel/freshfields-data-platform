@@ -93,3 +93,28 @@ DIVIDE (
         CALCULATE ( SUM ( FactInventorySnapshot[inventory_value] ) )
     )
 )
+
+Value at Expiry Risk =
+VAR d = [Stock Date Key]
+RETURN CALCULATE (
+    SUM ( FactInventorySnapshot[inventory_value] ),
+    FactInventorySnapshot[date_key] = d,
+    KEEPFILTERS ( FactInventorySnapshot[expiry_category] IN { "Critical", "Warning" } )
+)
+
+Largest Shortage Qty =
+VAR r = [Latest Run Key]
+RETURN CALCULATE (
+    MAX ( FactStockShortage[shortage_qty] ),
+    FactStockShortage[run_date_key] = r,
+    KEEPFILTERS ( FactStockShortage[is_shortage] = 1 )
+)
+
+First Shortage Date =
+VAR r = [Latest Run Key]
+VAR k = CALCULATE (
+    MIN ( FactStockShortage[required_date_key] ),
+    FactStockShortage[run_date_key] = r,
+    KEEPFILTERS ( FactStockShortage[is_shortage] = 1 )
+)
+RETURN IF ( NOT ISBLANK ( k ), DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) ) )
